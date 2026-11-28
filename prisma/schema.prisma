@@ -1,0 +1,127 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Status {
+  ACTIVE
+  FREEZE
+  INACTIVE
+  DELETED
+}
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+model Centers {
+  id         Int       @id @default(autoincrement())
+  name       String    @unique
+  phone      String    @unique
+  password   String
+  created_at DateTime  @default(now())
+  status     Status    @default(ACTIVE)
+  updated_at DateTime  @updatedAt
+  branches   Branch[]
+  courses    Course[]
+  teachers   Teacher[]
+
+  @@map("centers")
+}
+
+model Branch {
+  id         Int      @id @default(autoincrement())
+  center_id  Int
+  name       String
+  phone      String
+  address    String
+  created_at DateTime @default(now())
+  status     Status   @default(ACTIVE)
+  updated_at DateTime @updatedAt
+
+  center   Centers @relation(fields: [center_id], references: [id])
+  rooms    Rooms[]
+  course   Course? @relation(fields: [courseId], references: [id])
+  courseId Int?
+
+  @@map("branches")
+}
+
+model Rooms {
+  id         Int      @id @default(autoincrement())
+  branch_id  Int
+  name       String
+  capacity   Int
+  branch     Branch   @relation(fields: [branch_id], references: [id])
+  status     Status   @default(ACTIVE)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@unique([branch_id, name])
+  @@map("rooms")
+}
+
+model Course {
+  id              Int      @id @default(autoincrement())
+  center_id       Int
+  name            String
+  description     String?
+  lesson_duration Int
+  duration_months Int
+  price           Decimal
+  status          Status   @default(ACTIVE)
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
+
+  center   Centers  @relation(fields: [center_id], references: [id])
+  branches Branch[]
+
+  @@unique([center_id, name])
+  @@map("courses")
+}
+
+model Teacher {
+  id         Int      @id @default(autoincrement())
+  center_id  Int
+  fullname   String
+  phone      String   @unique
+  email      String   @unique
+  birth_date DateTime
+  gender     Gender   @default(MALE)
+  photo      String?
+  password   String
+  coin       Int      @default(0)
+  status     Status   @default(ACTIVE)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  center Centers @relation(fields: [center_id], references: [id])
+
+  @@map("teachers")
+}
+
+model TeacherGroup {
+  teacher_id Int
+  group_id   Int
+  status     Status   @default(ACTIVE)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  teacher Teacher @relation(fields: [teacher_id], references: [id])
+  group   Group   @relation(fields: [group_id], references: [id])
+
+  @@id([teacher_id, group_id])
+  @@unique([teacher_id, group_id])
+  @@map("teacher_groups")
+}
