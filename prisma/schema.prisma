@@ -106,7 +106,8 @@ model Teacher {
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
 
-  center Centers @relation(fields: [center_id], references: [id])
+  center        Centers        @relation(fields: [center_id], references: [id])
+  teacherGroups TeacherGroup[]
 
   @@map("teachers")
 }
@@ -119,7 +120,7 @@ model TeacherGroup {
   updated_at DateTime @updatedAt
 
   teacher Teacher @relation(fields: [teacher_id], references: [id])
-  group   Group   @relation(fields: [group_id], references: [id])
+  // group   Group   @relation(fields: [group_id], references: [id])
 
   @@id([teacher_id, group_id])
   @@unique([teacher_id, group_id])
