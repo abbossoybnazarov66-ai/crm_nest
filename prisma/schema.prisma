@@ -1,8 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider     = "prisma-client"
   output       = "../src/generated/prisma"
@@ -19,41 +14,62 @@ enum Status {
   INACTIVE
   DELETED
 }
-
+enum StaffRole {
+  SUPER_ADMIN
+  ADMIN
+  ACCOUNTANT   
+  TEACHER
+  Student
+  Parent 
+}
 enum Gender {
   MALE
   FEMALE
 }
 
+enum WeekDay {
+  MONDAY // Dushanba
+  TUESDAY // Seshanba
+  WEDNESDAY // Chorshanba
+  THURSDAY // Payshanba
+  FRIDAY // Juma
+  SATURDAY // Shanba
+  SUNDAY // Yakshanba
+}
+
+// Markaz — faqat filiallarga bog'lanadi
 model Centers {
-  id         Int       @id @default(autoincrement())
-  name       String    @unique
-  phone      String    @unique
+  id         Int      @id @default(autoincrement())
+  name       String   @unique
+  phone      String   @unique
   password   String
-  created_at DateTime  @default(now())
-  status     Status    @default(ACTIVE)
-  updated_at DateTime  @updatedAt
-  branches   Branch[]
-  courses    Course[]
-  teachers   Teacher[]
+  status     Status   @default(ACTIVE)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  branches Branch[]
 
   @@map("centers")
 }
 
+// Filial — markazga tegishli, qolgan hammasi filialga bog'lanadi
 model Branch {
   id         Int      @id @default(autoincrement())
   center_id  Int
   name       String
   phone      String
   address    String
-  created_at DateTime @default(now())
   status     Status   @default(ACTIVE)
+  created_at DateTime @default(now())
   updated_at DateTime @updatedAt
 
-  center   Centers @relation(fields: [center_id], references: [id])
+  center   Centers    @relation(fields: [center_id], references: [id])
   rooms    Rooms[]
-  course   Course? @relation(fields: [courseId], references: [id])
-  courseId Int?
+  courses  Course[]
+  teachers Teacher[]
+  groups   Group[]
+  students Students[]
+  staffs   Staffs[]
 
   @@map("branches")
 }
@@ -63,10 +79,12 @@ model Rooms {
   branch_id  Int
   name       String
   capacity   Int
-  branch     Branch   @relation(fields: [branch_id], references: [id])
   status     Status   @default(ACTIVE)
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
+
+  branch Branch  @relation(fields: [branch_id], references: [id])
+  groups Group[]
 
   @@unique([branch_id, name])
   @@map("rooms")
@@ -74,31 +92,32 @@ model Rooms {
 
 model Course {
   id              Int      @id @default(autoincrement())
-  center_id       Int
+  branch_id       Int
   name            String
   description     String?
   lesson_duration Int
   duration_months Int
-  price           Decimal
+  price           Int
+  color           String
   status          Status   @default(ACTIVE)
   created_at      DateTime @default(now())
   updated_at      DateTime @updatedAt
 
-  center   Centers  @relation(fields: [center_id], references: [id])
-  branches Branch[]
+  branch Branch  @relation(fields: [branch_id], references: [id])
+  groups Group[]
 
-  @@unique([center_id, name])
+  @@unique([branch_id, name])
   @@map("courses")
 }
 
 model Teacher {
   id         Int      @id @default(autoincrement())
-  center_id  Int
+  branch_id  Int
   fullname   String
   phone      String   @unique
   email      String   @unique
   birth_date DateTime
-  gender     Gender   @default(MALE)
+  gender     Gender
   photo      String?
   password   String
   coin       Int      @default(0)
@@ -106,10 +125,34 @@ model Teacher {
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
 
-  center        Centers        @relation(fields: [center_id], references: [id])
-  teacherGroups TeacherGroup[]
+  branch Branch         @relation(fields: [branch_id], references: [id])
+  groups TeacherGroup[]
 
   @@map("teachers")
+}
+
+model Group {
+  id         Int       @id @default(autoincrement())
+  branch_id  Int
+  course_id  Int
+  room_id    Int
+  name       String
+  days       WeekDay[]
+  start_time String // "09:00"
+  start_date DateTime
+  end_date   DateTime
+  status     Status    @default(ACTIVE)
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+
+  branch        Branch          @relation(fields: [branch_id], references: [id])
+  course        Course          @relation(fields: [course_id], references: [id])
+  room          Rooms           @relation(fields: [room_id], references: [id])
+  teachers      TeacherGroup[]
+  groupStudents GroupStudents[]
+
+  @@unique([branch_id, name])
+  @@map("groups")
 }
 
 model TeacherGroup {
@@ -119,10 +162,66 @@ model TeacherGroup {
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
 
-  teacher Teacher @relation(fields: [teacher_id], references: [id])
-  // group   Group   @relation(fields: [group_id], references: [id])
+  teacher    Teacher @relation(fields: [teacher_id], references: [id])
+  group      Group   @relation(fields: [group_id], references: [id])
+  studentsId Int?
 
   @@id([teacher_id, group_id])
-  @@unique([teacher_id, group_id])
   @@map("teacher_groups")
+}
+
+model Students {
+  id         Int      @id @default(autoincrement())
+  branch_id  Int
+  fullname   String
+  phone      String
+  email      String   @unique
+  birth_date DateTime
+  gender     Gender
+  photo      String?
+  password   String
+  coin       Int      @default(0)
+  status     Status   @default(ACTIVE)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  branch        Branch          @relation(fields: [branch_id], references: [id])
+  groupStudents GroupStudents[]
+
+  @@unique([branch_id, phone])
+  @@map("students")
+}
+
+model GroupStudents {
+  student_id Int
+  group_id   Int
+  status     Status   @default(ACTIVE)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  student Students @relation(fields: [student_id], references: [id])
+  group   Group    @relation(fields: [group_id], references: [id])
+
+  @@id([student_id, group_id])
+  @@map("group_studenst")
+}
+
+model Staffs {
+  id         Int      @id @default(autoincrement())
+  name       String
+  status     Status @default(ACTIVE)
+  branch_id  Int?
+  phone      String @unique
+  role       StaffRole
+  email      String   @unique
+  birth_date DateTime
+  gender     Gender
+  photo      String?
+  password   String
+  coin       Int      @default(0)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  branch Branch? @relation(fields: [branch_id], references: [id])
+  @@map("staff")
 }
