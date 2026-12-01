@@ -12,8 +12,10 @@ export class UserSeeder implements OnModuleInit {
     async onModuleInit() {
         const exists = await this.prisma.staffs.findUnique({ where: { phone: "+998779781707" } })
 
-        if(exists) 
+        if (exists) {
             Logger.log("✅SuperAdmin is Already Exists ")
+            return
+        }
 
         const hashedPass = await argon.hash("Abbos07()")
 
