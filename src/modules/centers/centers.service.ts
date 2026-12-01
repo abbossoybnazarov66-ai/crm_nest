@@ -1,10 +1,9 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { PrismaService } from '../../core/database/prisma.sercvice';
+import { PrismaService } from '../../core/database/prisma.service';
 import { Status } from '../../generated/prisma/enums';
 import { CreateCenterDto } from './dto/create-center.dto';
 import argon from 'argon2';
 import { UpdateCenterDto } from './dto/update-center.dto';
-import { not } from 'rxjs/internal/util/not';
 
 @Injectable()
 
@@ -58,7 +57,10 @@ export class CentersService {
             const exist = await this.prisma.centers.findFirst({
                 where: {
                     id: { not: id },
-                    OR: [{ name: payload.name }, { phone: payload.phone }]
+                    OR: [
+                        ...(payload.name ? [{ name: payload.name }] : []),
+                        ...(payload.phone ? [{ phone: payload.phone }] : []),
+                    ]
                 }
 
             })
@@ -74,14 +76,14 @@ export class CentersService {
 
         const updated = await this.prisma.centers.update({
             where: { id },
-            data: { payload },
+            data: payload,
             omit: { password: true }
         })
 
         return {message : "succesefully updated", data : updated}
     }
 
-    async deleteTeacher(id: number) {
+    async deleteCenter(id: number) {
         const center = await this.prisma.centers.findUnique({ where: { id } })
 
         if (!center || center.status == "DELETED") {
@@ -89,7 +91,7 @@ export class CentersService {
         }
 
 
-        this.prisma.centers.update({
+        await this.prisma.centers.update({
             where : {id},
             data : {status : "DELETED"}
         })

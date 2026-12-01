@@ -25,8 +25,8 @@ export class CentersController {
     }
 
     @Delete(":id")
-    delelteCenter(@Param("id",ParseIntPipe) id : number){
-       return this.centerService.deleteTeacher(id)
+    deleteCenter(@Param("id",ParseIntPipe) id : number){
+       return this.centerService.deleteCenter(id)
 
     }
     
