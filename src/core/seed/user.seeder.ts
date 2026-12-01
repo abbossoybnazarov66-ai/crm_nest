@@ -47,6 +47,6 @@ export class UserSeeder implements OnModuleInit {
                 
             }
         })
-        Logger.log("✅ SuperAdmin is Created ")
+        Logger.log("✅ SuperAdmin is created ")
     }
 }
