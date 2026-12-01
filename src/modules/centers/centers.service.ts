@@ -1,8 +1,10 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../core/database/prisma.sercvice';
 import { Status } from '../../generated/prisma/enums';
 import { CreateCenterDto } from './dto/create-center.dto';
 import argon from 'argon2';
+import { UpdateCenterDto } from './dto/update-center.dto';
+import { not } from 'rxjs/internal/util/not';
 
 @Injectable()
 
@@ -40,5 +42,61 @@ export class CentersService {
         })
         return { message: 'Markaz muvaffaqiyatli yaratildi', data: center }
     }
+
+
+    async updateCenters(id: number, payload: UpdateCenterDto) {
+
+        const center = await this.prisma.centers.findUnique({ where: { id } })
+
+        if (!center || center.status == "DELETED") {
+            throw new NotFoundException('Markaz topilmadi');
+        }
+
+
+
+        if (payload.name || payload.phone) {
+            const exist = await this.prisma.centers.findFirst({
+                where: {
+                    id: { not: id },
+                    OR: [{ name: payload.name }, { phone: payload.phone }]
+                }
+
+            })
+            if (exist) {
+                throw new ConflictException('Bu nom yoki telefon allaqachon band')
+            }
+
+        }
+
+        if (payload.password) {
+            payload.password = await argon.hash(payload.password);
+        }
+
+        const updated = await this.prisma.centers.update({
+            where: { id },
+            data: { payload },
+            omit: { password: true }
+        })
+
+        return {message : "succesefully updated", data : updated}
+    }
+
+    async deleteTeacher(id: number) {
+        const center = await this.prisma.centers.findUnique({ where: { id } })
+
+        if (!center || center.status == "DELETED") {
+            throw new NotFoundException('Markaz topilmadi');
+        }
+
+
+        this.prisma.centers.update({
+            where : {id},
+            data : {status : "DELETED"}
+        })
+
+        return {message : "markaz deleted", }
+    }
+
 }
+
 
