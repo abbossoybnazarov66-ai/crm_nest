@@ -1,5 +1,5 @@
 import { Global, Module } from "@nestjs/common";
-import { PrismaService } from "./prisma.sercvice";
+import { PrismaService } from "./prisma.service";
 
 
 

@@ -1,5 +1,5 @@
 import { Injectable, Logger, OnModuleInit } from "@nestjs/common";
-import { PrismaService } from "../database/prisma.sercvice";
+import { PrismaService } from "../database/prisma.service";
 import argon from "argon2";
 
 
@@ -12,8 +12,10 @@ export class UserSeeder implements OnModuleInit {
     async onModuleInit() {
         const exists = await this.prisma.staffs.findUnique({ where: { phone: "+998779781707" } })
 
-        if(exists) 
-            Logger.log("✅SuperAdmin is Already Exists ")
+        if (exists) {
+            Logger.log("✅ SuperAdmin is Already Exists")
+            return
+        }
 
         const hashedPass = await argon.hash("Abbos07()")
 
