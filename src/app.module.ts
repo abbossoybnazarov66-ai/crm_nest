@@ -8,7 +8,7 @@ import { AuthModule } from './modules/auth/auth.module';
 
 
 @Module({
-  imports: [ConfigModule.forRoot({ isGlobal: true }), PrismaModule, AuthModule,CentersModule, AuthModule],
+  imports: [ConfigModule.forRoot({ isGlobal: true }), PrismaModule, AuthModule,CentersModule],
   providers: [UserSeeder],
 })
 export class AppModule {}

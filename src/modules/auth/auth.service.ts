@@ -28,15 +28,15 @@ export class AuthService {
         const TokenData = { id: user.id, role: user.role, branch_id: user.branch_id }
 
 
-        const AccesToken = await this.jwt.signAsync(TokenData, { secret: this.config.getOrThrow<string>("ACCESS_SECRET"), expiresIn: '30m' })
+        const accessToken = await this.jwt.signAsync(TokenData, { secret: this.config.getOrThrow<string>("ACCESS_SECRET"), expiresIn: '30m' })
 
-        const RefreshToken = await this.jwt.signAsync(TokenData, { secret: this.config.getOrThrow('REFRESH_SECRET'), expiresIn: "7d" })
+        const refreshToken = await this.jwt.signAsync(TokenData, { secret: this.config.getOrThrow('REFRESH_SECRET'), expiresIn: "7d" })
 
         return {
-            messaeg: " succeseful loginned",
+            message: 'Muvaffaqiyatli kirdingiz',
             role: user.role,
-            AccesToken,
-            RefreshToken
+            accessToken,
+            refreshToken,
         }
 
     }

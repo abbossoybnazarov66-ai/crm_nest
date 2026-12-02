@@ -6,7 +6,7 @@ import { LoginDto } from './dto/login.dto';
 export class AuthController {
     constructor(private readonly authservice: AuthService) { }
 
-    @Post()
+    @Post('login')
     login(@Body() payload: LoginDto) {
         return this.authservice.login(payload)
     }

@@ -1,13 +1,18 @@
 import { Body, Controller, Delete, Get, Param, ParseIntPipe, Post, Put, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';
-import { AuthGuard } from '../../common/guards/guards/auth.guard';
+import { AuthGuard } from '../../common/guards/auth.guard'; 
 import { CentersService } from './centers.service';
 import { CreateCenterDto } from './dto/create-center.dto';
 import { UpdateCenterDto } from './dto/update-center.dto';
+import { StaffRole } from '../../generated/prisma/enums';
+import { ROLES } from '../../common/decorators/roles.decorator';
+import { RolesGuard } from '../../common/guards/roles.guard';
+
 
 @ApiBearerAuth()
-@UseGuards(AuthGuard)
+@UseGuards(AuthGuard,RolesGuard)
 @Controller('centers')
+@ROLES(StaffRole.SUPER_ADMIN)
 export class CentersController {
     constructor(private readonly centerService: CentersService) { }
 
