@@ -14,14 +14,17 @@ enum Status {
   INACTIVE
   DELETED
 }
+
 enum StaffRole {
   SUPER_ADMIN
+  CREATOR
   ADMIN
-  ACCOUNTANT   
+  ACCOUNTANT
   TEACHER
   Student
-  Parent 
+  Parent
 }
+
 enum Gender {
   MALE
   FEMALE
@@ -42,12 +45,12 @@ model Centers {
   id         Int      @id @default(autoincrement())
   name       String   @unique
   phone      String   @unique
-  password   String
   status     Status   @default(ACTIVE)
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
 
   branches Branch[]
+  staffs   Staffs[]
 
   @@map("centers")
 }
@@ -162,8 +165,8 @@ model TeacherGroup {
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
 
-  teacher    Teacher @relation(fields: [teacher_id], references: [id])
-  group      Group   @relation(fields: [group_id], references: [id])
+  teacher Teacher @relation(fields: [teacher_id], references: [id])
+  group   Group   @relation(fields: [group_id], references: [id])
 
   @@id([teacher_id, group_id])
   @@map("teacher_groups")
@@ -206,21 +209,24 @@ model GroupStudents {
 }
 
 model Staffs {
-  id         Int      @id @default(autoincrement())
+  id         Int       @id @default(autoincrement())
   name       String
-  status     Status @default(ACTIVE)
+  center_id  Int?
+  status     Status    @default(ACTIVE)
   branch_id  Int?
-  phone      String @unique
+  phone      String    @unique
   role       StaffRole
-  email      String   @unique
-  birth_date DateTime
-  gender     Gender
+  email      String?   @unique
+  birth_date DateTime?
+  gender     Gender?
   photo      String?
   password   String
-  coin       Int      @default(0)
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
+  coin       Int       @default(0)
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
 
-  branch Branch? @relation(fields: [branch_id], references: [id])
+  branch Branch?  @relation(fields: [branch_id], references: [id])
+  center Centers? @relation(fields: [center_id], references: [id])
+
   @@map("staff")
 }

@@ -1,0 +1,4 @@
+-- AlterTable
+ALTER TABLE "staff" ALTER COLUMN "email" DROP NOT NULL,
+ALTER COLUMN "birth_date" DROP NOT NULL,
+ALTER COLUMN "gender" DROP NOT NULL;
