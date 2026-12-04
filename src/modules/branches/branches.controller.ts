@@ -23,26 +23,29 @@ export class BranchesController {
         return this.branchesService.getBranches(user);
     }
 
+
     @Get(":id")
-    @ROLES(StaffRole.CREATOR,StaffRole.ADMIN)
+    @ROLES(StaffRole.CREATOR, StaffRole.ADMIN)
     getOneBranch(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: any) {
         return this.branchesService.getOneBranch(id, user)
     }
-    @Post()
-  createBranch(@Body() payload: CreateBranchDto, @CurrentUser() user: any) {
-    return this.branchesService.createbranch(payload, user);
-  }
-  @Put(':id')
-  updateBranch(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() payload: UpdateBranchDto,
-    @CurrentUser() user: any,
-  ) {
-    return this.branchesService.updateBranch(id, payload, user);
-  }
 
-  @Delete(':id')
-  deleteBranch(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: any) {
-    return this.branchesService.deleteBranch(id, user);
-  }
+    @Post()
+    createBranch(@Body() payload: CreateBranchDto, @CurrentUser() user: any) {
+        return this.branchesService.createbranch(payload, user);
+    }
+    @Put(':id')
+    updateBranch(
+        @Param('id', ParseIntPipe) id: number,
+        @Body() payload: UpdateBranchDto,
+        @CurrentUser() user: any,
+    ) {
+        return this.branchesService.updateBranch(id, payload, user);
+    }
+
+
+    @Delete(':id')
+    deleteBranch(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: any) {
+        return this.branchesService.deleteBranch(id, user);
+    }
 }

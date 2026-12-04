@@ -7,6 +7,7 @@ import { UpdateCenterDto } from './dto/update-center.dto';
 import { StaffRole } from '../../generated/prisma/enums';
 import { ROLES } from '../../common/decorators/roles.decorator';
 import { RolesGuard } from '../../common/guards/roles.guard';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
 
 
 @ApiBearerAuth()
@@ -19,6 +20,12 @@ export class CentersController {
     @Get()
     getCenters() {
         return this.centerService.getCenters()
+    }
+
+    @Get('me')
+    @ROLES(StaffRole.CREATOR, StaffRole.ADMIN)
+    getMyCenter(@CurrentUser() user: any) {
+        return this.centerService.getMyCenter(user)
     }
 
 

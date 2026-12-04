@@ -6,10 +6,11 @@ import { CentersModule } from './modules/centers/centers.module';
 import { UserSeeder } from './core/seed/user.seeder';
 import { AuthModule } from './modules/auth/auth.module';
 import { BranchesModule } from './modules/branches/branches.module';
+import { RoomsModule } from './modules/rooms/rooms.module';
 
 
 @Module({
-  imports: [ConfigModule.forRoot({ isGlobal: true }), PrismaModule, AuthModule,CentersModule, BranchesModule],
+  imports: [ConfigModule.forRoot({ isGlobal: true }), PrismaModule, AuthModule,CentersModule, BranchesModule, RoomsModule],
   providers: [UserSeeder],
 })
 export class AppModule {}

@@ -19,8 +19,17 @@ export class CentersService {
         return { message: 'Barcha markazlar', data: centers };
     }
 
+    async getMyCenter(user: any) {
+        const center = await this.prisma.centers.findUnique({ where: { id: user.center_id } })
+        if (!center || center.status === 'DELETED') {
+            throw new NotFoundException('Markaz topilmadi');
+        }
+
+        return { message: 'Mening markazim', data: center };
+    }
+
     async createCenters(payload: CreateCenterDto) {
-        // 1. Markaz nomi yoki telefoni bandmi?
+
         const centerExists = await this.prisma.centers.findFirst({
             where: { OR: [{ name: payload.name }, { phone: payload.phone }] },
         });
@@ -28,7 +37,7 @@ export class CentersService {
             throw new ConflictException('Bu markaz nomi yoki telefoni allaqachon band');
         }
 
-        // 2. Egasining telefoni bandmi?
+
         const ownerExists = await this.prisma.staffs.findUnique({
             where: { phone: payload.owner_phone },
         });

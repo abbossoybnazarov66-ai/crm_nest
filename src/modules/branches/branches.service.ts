@@ -3,7 +3,7 @@ import { PrismaService } from '../../core/database/prisma.service';
 import { Status } from '../../generated/prisma/enums';
 import { CreateBranchDto } from './dto/create-branch.dto';
 import { UpdateBranchDto } from './dto/update-branch.dto';
-import { not } from 'rxjs/internal/util/not';
+
 
 @Injectable()
 export class BranchesService {
@@ -14,6 +14,7 @@ export class BranchesService {
 
         return { message: 'Barcha fliallar ', data: branches };
     }
+    
     async getOneBranch(id: number, user: any) {
         const branch = await this.findOwnBranch(id, user);
         return { message: 'Filial', data: branch };
