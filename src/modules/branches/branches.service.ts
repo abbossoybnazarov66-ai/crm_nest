@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../core/database/prisma.service';
 import { Status } from '../../generated/prisma/enums';
 import { CreateBranchDto } from './dto/create-branch.dto';
@@ -9,12 +9,13 @@ import { UpdateBranchDto } from './dto/update-branch.dto';
 export class BranchesService {
     constructor(private readonly prisma: PrismaService) { }
 
+   
     async getBranches(user: any) {
         const branches = await this.prisma.branch.findMany({ where: { center_id: user.center_id, status: Status.ACTIVE }, orderBy: { id: "asc" } })
 
         return { message: 'Barcha fliallar ', data: branches };
     }
-    
+
     async getOneBranch(id: number, user: any) {
         const branch = await this.findOwnBranch(id, user);
         return { message: 'Filial', data: branch };
@@ -23,6 +24,9 @@ export class BranchesService {
 
 
     private async findOwnBranch(id: number, user: any) {
+        if (!user.center_id) {
+    throw new ForbiddenException("Siz hech qaysi markazga biriktirilmagansiz");
+}
         const branch = await this.prisma.branch.findFirst({ where: { id, center_id: user.center_id, status: { not: "DELETED" } } })
 
         if (!branch) {

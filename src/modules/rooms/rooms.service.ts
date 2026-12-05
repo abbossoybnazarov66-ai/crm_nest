@@ -10,7 +10,9 @@ export class RoomsService {
 
     private async checkBranch(branch_id: number, user: any) {
         const branch = await this.prisma.branch.findFirst({ where: { id: branch_id, center_id: user.center_id, status: { not: "DELETED" } } })
-
+        if (!user.center_id) {
+            throw new ForbiddenException("Siz hech qaysi markazga biriktirilmagansiz");
+        }
         if (!branch) {
             throw new NotFoundException('Filial topilmadi');
         }
@@ -22,6 +24,9 @@ export class RoomsService {
 
 
     private async findOwnRoom(id: number, user: any) {
+        if (!user.center_id) {
+            throw new ForbiddenException("Siz hech qaysi markazga biriktirilmagansiz");
+        }
         const room = await this.prisma.rooms.findFirst({
             where: {
                 id,
@@ -41,6 +46,10 @@ export class RoomsService {
         return room;
     }
     async getRooms(branch_id: number, user: any) {
+
+        if (!user.center_id) {
+            throw new ForbiddenException("Siz hech qaysi markazga biriktirilmagansiz");
+        }
         await this.checkBranch(branch_id, user);
 
         const rooms = await this.prisma.rooms.findMany({
